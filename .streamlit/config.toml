@@ -1,0 +1,10 @@
+[theme]
+base = "light"
+primaryColor = "#4F6F2F"              # verde pasto
+backgroundColor = "#F8F4E9"           # crema, paja
+secondaryBackgroundColor = "#EBE2CB"  # arena
+textColor = "#3B2F20"                 # café tierra
+borderColor = "#C9B98F"
+showWidgetBorder = true
+blueBackgroundColor = "#E3EBCF"       # fondo de los avisos
+blueTextColor = "#3F5A24"
