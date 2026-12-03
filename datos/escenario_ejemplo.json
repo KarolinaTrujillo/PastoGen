@@ -3,37 +3,153 @@
   "fecha_inicio": "2026-11-29",
   "duracion_dias": 30,
   "plantas": [
-    {"id": "PL_ESTRELLA", "nombre": "Estrella africana", "tasa_recuperacion_dia": 0.12, "capacidad_kg_ms_ha": 1500.0, "fraccion_remanente_minimo": 0.30, "fraccion_reingreso": 0.70},
-    {"id": "PL_PANGOLA", "nombre": "Pangola", "tasa_recuperacion_dia": 0.08, "capacidad_kg_ms_ha": 1800.0, "fraccion_remanente_minimo": 0.30, "fraccion_reingreso": 0.70},
-    {"id": "PL_GUINEA", "nombre": "Guinea", "tasa_recuperacion_dia": 0.05, "capacidad_kg_ms_ha": 2000.0, "fraccion_remanente_minimo": 0.30, "fraccion_reingreso": 0.70}
+    {
+      "id": "PL_ESTRELLA",
+      "nombre": "Estrella africana",
+      "tasa_recuperacion_dia": 0.12,
+      "capacidad_kg_ms_ha": 1500.0,
+      "fraccion_remanente_minimo": 0.3,
+      "fraccion_reingreso": 0.7
+    },
+    {
+      "id": "PL_PANGOLA",
+      "nombre": "Pangola",
+      "tasa_recuperacion_dia": 0.08,
+      "capacidad_kg_ms_ha": 1800.0,
+      "fraccion_remanente_minimo": 0.3,
+      "fraccion_reingreso": 0.7
+    },
+    {
+      "id": "PL_GUINEA",
+      "nombre": "Guinea",
+      "tasa_recuperacion_dia": 0.05,
+      "capacidad_kg_ms_ha": 2000.0,
+      "fraccion_remanente_minimo": 0.3,
+      "fraccion_reingreso": 0.7
+    }
   ],
   "categorias_animales": [
-    {"id": "BOV_CRIA", "especie": "Bovino", "categoria_edad": "Cría", "demanda_kg_ms_animal_dia": 2.0},
-    {"id": "BOV_JOVEN", "especie": "Bovino", "categoria_edad": "Joven", "demanda_kg_ms_animal_dia": 7.0},
-    {"id": "BOV_ADULTO", "especie": "Bovino", "categoria_edad": "Adulto", "demanda_kg_ms_animal_dia": 10.0},
-    {"id": "OV_CRIA", "especie": "Ovino", "categoria_edad": "Cría", "demanda_kg_ms_animal_dia": 0.3},
-    {"id": "OV_JOVEN", "especie": "Ovino", "categoria_edad": "Joven", "demanda_kg_ms_animal_dia": 0.8},
-    {"id": "OV_ADULTO", "especie": "Ovino", "categoria_edad": "Adulto", "demanda_kg_ms_animal_dia": 1.2},
-    {"id": "CAP_CRIA", "especie": "Caprino", "categoria_edad": "Cría", "demanda_kg_ms_animal_dia": 0.3},
-    {"id": "CAP_JOVEN", "especie": "Caprino", "categoria_edad": "Joven", "demanda_kg_ms_animal_dia": 0.9},
-    {"id": "CAP_ADULTO", "especie": "Caprino", "categoria_edad": "Adulto", "demanda_kg_ms_animal_dia": 1.5}
+    {
+      "id": "BOV_CRIA",
+      "especie": "Bovino",
+      "categoria_edad": "Cría",
+      "demanda_kg_ms_animal_dia": 2.0
+    },
+    {
+      "id": "BOV_JOVEN",
+      "especie": "Bovino",
+      "categoria_edad": "Joven",
+      "demanda_kg_ms_animal_dia": 7.0
+    },
+    {
+      "id": "BOV_ADULTO",
+      "especie": "Bovino",
+      "categoria_edad": "Adulto",
+      "demanda_kg_ms_animal_dia": 10.0
+    },
+    {
+      "id": "OV_CRIA",
+      "especie": "Ovino",
+      "categoria_edad": "Cría",
+      "demanda_kg_ms_animal_dia": 0.3
+    },
+    {
+      "id": "OV_JOVEN",
+      "especie": "Ovino",
+      "categoria_edad": "Joven",
+      "demanda_kg_ms_animal_dia": 0.8
+    },
+    {
+      "id": "OV_ADULTO",
+      "especie": "Ovino",
+      "categoria_edad": "Adulto",
+      "demanda_kg_ms_animal_dia": 1.2
+    },
+    {
+      "id": "CAP_CRIA",
+      "especie": "Caprino",
+      "categoria_edad": "Cría",
+      "demanda_kg_ms_animal_dia": 0.3
+    },
+    {
+      "id": "CAP_JOVEN",
+      "especie": "Caprino",
+      "categoria_edad": "Joven",
+      "demanda_kg_ms_animal_dia": 0.9
+    },
+    {
+      "id": "CAP_ADULTO",
+      "especie": "Caprino",
+      "categoria_edad": "Adulto",
+      "demanda_kg_ms_animal_dia": 1.5
+    }
   ],
   "potreros": [
-    {"id": "P1", "nombre": "Potrero norte", "superficie_ha": 1.0, "planta_id": "PL_ESTRELLA", "forraje_inicial_kg_ms": 1200.0},
-    {"id": "P2", "nombre": "Potrero sur", "superficie_ha": 0.8, "planta_id": "PL_PANGOLA", "forraje_inicial_kg_ms": 1008.0},
-    {"id": "P3", "nombre": "Potrero este", "superficie_ha": 1.2, "planta_id": "PL_GUINEA", "forraje_inicial_kg_ms": 1560.0},
-    {"id": "P4", "nombre": "Potrero oeste", "superficie_ha": 0.7, "planta_id": "PL_ESTRELLA", "forraje_inicial_kg_ms": 840.0}
+    {
+      "id": "P1",
+      "nombre": "Potrero norte",
+      "superficie_ha": 1.0,
+      "planta_id": "PL_ESTRELLA",
+      "forraje_inicial_kg_ms": 1200.0
+    },
+    {
+      "id": "P2",
+      "nombre": "Potrero sur",
+      "superficie_ha": 0.8,
+      "planta_id": "PL_PANGOLA",
+      "forraje_inicial_kg_ms": 1008.0
+    },
+    {
+      "id": "P3",
+      "nombre": "Potrero este",
+      "superficie_ha": 1.2,
+      "planta_id": "PL_GUINEA",
+      "forraje_inicial_kg_ms": 1560.0
+    },
+    {
+      "id": "P4",
+      "nombre": "Potrero oeste",
+      "superficie_ha": 0.7,
+      "planta_id": "PL_ESTRELLA",
+      "forraje_inicial_kg_ms": 840.0
+    }
   ],
   "manadas": [
-    {"id": "M1", "nombre": "Manada mixta 1", "potrero_inicial_id": "P1",
+    {
+      "id": "M1",
+      "nombre": "Manada mixta 1",
+      "potrero_inicial_id": "P1",
       "subgrupos": [
-        {"id": "G1", "categoria_animal_id": "BOV_ADULTO", "cantidad": 5},
-        {"id": "G2", "categoria_animal_id": "OV_ADULTO", "cantidad": 10}
-      ], "complemento_kg_ms_dia": 6.0, "reserva_complemento_kg_ms": 180.0},
-    {"id": "M2", "nombre": "Manada mixta 2", "potrero_inicial_id": "P2",
+        {
+          "id": "G1",
+          "categoria_animal_id": "BOV_ADULTO",
+          "cantidad": 5
+        },
+        {
+          "id": "G2",
+          "categoria_animal_id": "OV_ADULTO",
+          "cantidad": 10
+        }
+      ],
+      "reserva_complemento_kg_ms": 180.0
+    },
+    {
+      "id": "M2",
+      "nombre": "Manada mixta 2",
+      "potrero_inicial_id": "P2",
       "subgrupos": [
-        {"id": "G1", "categoria_animal_id": "BOV_JOVEN", "cantidad": 4},
-        {"id": "G2", "categoria_animal_id": "CAP_ADULTO", "cantidad": 10}
-      ], "complemento_kg_ms_dia": 4.0, "reserva_complemento_kg_ms": 120.0}
+        {
+          "id": "G1",
+          "categoria_animal_id": "BOV_JOVEN",
+          "cantidad": 4
+        },
+        {
+          "id": "G2",
+          "categoria_animal_id": "CAP_ADULTO",
+          "cantidad": 10
+        }
+      ],
+      "reserva_complemento_kg_ms": 120.0
+    }
   ]
 }

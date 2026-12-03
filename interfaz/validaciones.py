@@ -5,11 +5,15 @@ reciben listas de diccionarios y devuelven una lista de mensajes de error.
 El motor también debe validar lo que recibe.
 """
 
+from math import isfinite
+from numbers import Real
+
+from comun.reglas import forraje_en_rango, formatear_cantidad
+
 DURACION = (1, 60)
 POTREROS = (3, 10)
 MANADAS = (1, 3)
 ANIMALES_POR_MANADA = (10, 20)
-TOLERANCIA = 1e-6  # evita rechazar límites exactos por redondeo
 
 
 def _vacio(valor):
@@ -18,11 +22,12 @@ def _vacio(valor):
 
 
 def _positivo(valor):
-    return not _vacio(valor) and valor > 0
+    return _no_negativo(valor) and valor > 0
 
 
 def _no_negativo(valor):
-    return not _vacio(valor) and valor >= 0
+    return (isinstance(valor, Real) and not isinstance(valor, bool)
+            and isfinite(valor) and valor >= 0)
 
 
 def validar_periodo(fecha_inicio, duracion_dias):
@@ -93,10 +98,10 @@ def validar_potreros(potreros, plantas):
             continue
         capacidad = superficie * planta["capacidad_kg_ms_ha"]
         remanente = capacidad * planta["fraccion_remanente_minimo"]
-        if not remanente - TOLERANCIA <= forraje <= capacidad + TOLERANCIA:
+        if not forraje_en_rango(forraje, remanente, capacidad):
             errores.append(
-                f"{prefijo}: el forraje inicial debe estar entre {remanente:g} "
-                f"y {capacidad:g} kg MS."
+                f"{prefijo}: el forraje inicial debe estar entre {formatear_cantidad(remanente)} "
+                f"y {formatear_cantidad(capacidad)} kg MS."
             )
     return errores
 
@@ -123,18 +128,21 @@ def validar_manadas(manadas, potreros):
             errores.append(f"{prefijo}: falta el nombre.")
         if manada["potrero_inicial_id"] not in ids_potreros:
             errores.append(f"{prefijo}: selecciona su potrero inicial.")
-        if not _no_negativo(manada["complemento_kg_ms_dia"]):
-            errores.append(f"{prefijo}: el complemento diario debe ser 0 o mayor.")
         if not _no_negativo(manada["reserva_complemento_kg_ms"]):
-            errores.append(f"{prefijo}: la reserva de complemento debe ser 0 o mayor.")
+            errores.append(f"{prefijo}: el suplemento total debe ser un número finito de 0 o mayor.")
 
         total = 0
         completos = True
+        categorias_vistas = set()
         for numero, subgrupo in enumerate(manada["subgrupos"], start=1):
             cantidad = subgrupo["cantidad"]
             if _vacio(subgrupo["categoria_animal_id"]):
                 errores.append(f"{prefijo}, fila {numero}: elige especie y categoría.")
                 completos = False
+            elif subgrupo["categoria_animal_id"] in categorias_vistas:
+                errores.append(f"{prefijo}: no repitas especie y edad; modifica su cantidad.")
+                completos = False
+            categorias_vistas.add(subgrupo["categoria_animal_id"])
             if not _positivo(cantidad) or cantidad != int(cantidad):
                 errores.append(
                     f"{prefijo}, fila {numero}: la cantidad debe ser un entero positivo."

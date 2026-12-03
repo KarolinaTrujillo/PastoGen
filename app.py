@@ -16,16 +16,16 @@ AVISO = (
 def capturar():
     """Dibuja la configuración y devuelve (escenario, parametros)."""
     periodo, plantas_tab, potreros_tab, manadas_tab, algoritmo = st.tabs(
-        ["1. Periodo", "2. Plantas", "3. Potreros", "4. Manadas", "5. Algoritmo"]
+        ["1. Periodo", "2. Catálogo de plantas", "3. Potreros", "4. Manadas", "5. Algoritmo"]
     )
     with periodo:
         nombre, fecha_inicio, duracion = formularios.capturar_periodo()
     with plantas_tab:
-        plantas = formularios.capturar_plantas()
+        plantas = formularios.mostrar_catalogo_plantas()
     with potreros_tab:
         potreros = formularios.capturar_potreros(plantas)
     with manadas_tab:
-        manadas = formularios.capturar_manadas(potreros)
+        manadas = formularios.capturar_manadas(potreros, duracion)
     with algoritmo:
         parametros = formularios.capturar_parametros()
 
@@ -72,10 +72,6 @@ def main():
 
     if "resultado" in st.session_state:
         resultados.mostrar(st.session_state["resultado"], escenario)
-
-    if not errores:
-        with st.expander("Ver datos que se enviarán al motor"):
-            st.json({"escenario": escenario, "parametros": parametros}, expanded=False)
 
 
 if __name__ == "__main__":

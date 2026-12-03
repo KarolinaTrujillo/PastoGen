@@ -10,6 +10,7 @@ from math import isfinite
 from numbers import Integral, Real
 
 from comun.modelos import Asignacion, Escenario, Pesos, Plan
+from comun.reglas import ajustar_forraje, forraje_en_rango, formatear_cantidad, suplemento_diario
 from motor.demanda import demanda_subgrupo
 from motor.metricas import (EPS, calcular_aptitud,
                             calcular_metricas, limites_potrero, referencias_aprovechables)
@@ -111,10 +112,12 @@ def validar_escenario(escenario: Escenario) -> None:
         capacidad, minimo, _ = limites_potrero(p, plantas[p['planta_id']])
         _numero(capacidad, 'capacidad total', estricto=True)
         inicial = _numero(p['forraje_inicial_kg_ms'], 'forraje inicial')
-        if not minimo <= inicial <= capacidad:
-            raise ValueError(f'Forraje inicial de {p["id"]}: debe estar entre remanente mínimo y capacidad máxima.')
+        if not forraje_en_rango(inicial, minimo, capacidad):
+            raise ValueError(
+                f'Forraje inicial de {p["id"]}: debe estar entre {formatear_cantidad(minimo)} '
+                f'y {formatear_cantidad(capacidad)} kg MS.')
     manadas = _indice(_coleccion(escenario['manadas'], 'manadas'), 'manadas',
-                     ('nombre', 'potrero_inicial_id', 'subgrupos', 'complemento_kg_ms_dia', 'reserva_complemento_kg_ms'))
+                     ('nombre', 'potrero_inicial_id', 'subgrupos', 'reserva_complemento_kg_ms'))
     _entero(len(manadas), 'cantidad de manadas', 1, 3)
     if len(potreros) < 2 * len(manadas):
         raise ValueError('Se requieren al menos dos potreros por manada.')
@@ -142,8 +145,7 @@ def validar_escenario(escenario: Escenario) -> None:
             demanda += demanda_subgrupo(g, categorias)
         _entero(cantidad, f'animales de {m["id"]}', 10, 20)
         _numero(demanda, 'demanda de manada', estricto=True)
-        _numero(m['complemento_kg_ms_dia'], 'complemento diario')
-        _numero(m['reserva_complemento_kg_ms'], 'reserva de complemento')
+        _numero(m['reserva_complemento_kg_ms'], 'suplemento total disponible')
     _numero(dias * sum(sum(demanda_subgrupo(g, categorias) for g in m['subgrupos'])
                        for m in manadas.values()), 'demanda del periodo', estricto=True)
 
@@ -163,10 +165,16 @@ class _Contexto:
         self.indices = {p: i for i, p in enumerate(self.ids)}
         plantas = {p['id']: p for p in escenario['plantas']}
         self.limites = [limites_potrero(p, plantas[p['planta_id']]) for p in self.potreros]
+        # Copias locales: normalizar redondeos sin cambiar los datos del usuario.
+        self.potreros = [dict(p, forraje_inicial_kg_ms=ajustar_forraje(
+            p['forraje_inicial_kg_ms'], limites[1], limites[0]))
+            for p, limites in zip(self.potreros, self.limites)]
         self.tasas = [plantas[p['planta_id']]['tasa_recuperacion_dia'] for p in self.potreros]
         categorias = {c['id']: c for c in escenario['categorias_animales']}
         self.demandas_grupos = [[demanda_subgrupo(g, categorias) for g in m['subgrupos']] for m in self.manadas]
         self.demandas = [sum(grupos) for grupos in self.demandas_grupos]
+        self.complementos_diarios = [suplemento_diario(m['reserva_complemento_kg_ms'], self.dias, demanda)
+                                     for m, demanda in zip(self.manadas, self.demandas)]
         self.demanda_total = self.dias * sum(self.demandas)
         self.registros = self.dias * sum(len(m['subgrupos']) for m in self.manadas)
         self.referencias = referencias_aprovechables(escenario)
@@ -215,7 +223,7 @@ class _Estado:
             admitidas.append(valida)
             manada = ctx.manadas[j]
             demanda = ctx.demandas[j]
-            complemento = min(manada['complemento_kg_ms_dia'], self.reservas[j], demanda)
+            complemento = min(ctx.complementos_diarios[j], self.reservas[j], demanda)
             self.reservas[j] = max(0.0, self.reservas[j] - complemento)
             self.complemento += complemento
             restante = max(0.0, demanda - complemento)
