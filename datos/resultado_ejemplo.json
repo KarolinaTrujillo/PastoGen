@@ -1392,8 +1392,8 @@
           "potrero_id": "P2",
           "forraje_inicio_kg_ms": 645.4185649543803,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.81090677530119,
-          "forraje_fin_kg_ms": 667.2294717296814
+          "crecimiento_kg_ms": 21.810906775301078,
+          "forraje_fin_kg_ms": 667.2294717296813
         },
         {
           "dia": 19,
@@ -1426,9 +1426,9 @@
           "dia": 20,
           "fecha": "2026-12-19",
           "potrero_id": "P2",
-          "forraje_inicio_kg_ms": 667.2294717296814,
+          "forraje_inicio_kg_ms": 667.2294717296813,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.212207090940183,
+          "crecimiento_kg_ms": 21.212207090940296,
           "forraje_fin_kg_ms": 688.4416788206216
         },
         {
@@ -3888,8 +3888,8 @@
           "potrero_id": "P2",
           "forraje_inicio_kg_ms": 645.4185649543803,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.81090677530119,
-          "forraje_fin_kg_ms": 667.2294717296814
+          "crecimiento_kg_ms": 21.810906775301078,
+          "forraje_fin_kg_ms": 667.2294717296813
         },
         {
           "dia": 19,
@@ -3922,9 +3922,9 @@
           "dia": 20,
           "fecha": "2026-12-19",
           "potrero_id": "P2",
-          "forraje_inicio_kg_ms": 667.2294717296814,
+          "forraje_inicio_kg_ms": 667.2294717296813,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.212207090940183,
+          "crecimiento_kg_ms": 21.212207090940296,
           "forraje_fin_kg_ms": 688.4416788206216
         },
         {
@@ -6384,8 +6384,8 @@
           "potrero_id": "P2",
           "forraje_inicio_kg_ms": 645.4185649543803,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.81090677530119,
-          "forraje_fin_kg_ms": 667.2294717296814
+          "crecimiento_kg_ms": 21.810906775301078,
+          "forraje_fin_kg_ms": 667.2294717296813
         },
         {
           "dia": 19,
@@ -6418,9 +6418,9 @@
           "dia": 20,
           "fecha": "2026-12-19",
           "potrero_id": "P2",
-          "forraje_inicio_kg_ms": 667.2294717296814,
+          "forraje_inicio_kg_ms": 667.2294717296813,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 21.212207090940183,
+          "crecimiento_kg_ms": 21.212207090940296,
           "forraje_fin_kg_ms": 688.4416788206216
         },
         {
@@ -6582,8 +6582,8 @@
           "potrero_id": "P4",
           "forraje_inicio_kg_ms": 454.68477428812037,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 24.869013404456723,
-          "forraje_fin_kg_ms": 479.5537876925771
+          "crecimiento_kg_ms": 24.86901340445661,
+          "forraje_fin_kg_ms": 479.553787692577
         },
         {
           "dia": 25,
@@ -6616,9 +6616,9 @@
           "dia": 25,
           "fecha": "2026-12-24",
           "potrero_id": "P4",
-          "forraje_inicio_kg_ms": 479.5537876925771,
+          "forraje_inicio_kg_ms": 479.553787692577,
           "consumo_kg_ms": 0.0,
-          "crecimiento_kg_ms": 23.83012207260549,
+          "crecimiento_kg_ms": 23.830122072605604,
           "forraje_fin_kg_ms": 503.3839097651826
         },
         {

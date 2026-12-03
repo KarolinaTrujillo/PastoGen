@@ -3,6 +3,7 @@
 from math import fsum, sqrt
 
 from comun.modelos import Escenario, Metricas, Pesos
+from comun.reglas import ajustar_forraje
 from motor.recuperacion import recuperar_forraje
 
 PESOS_PREDETERMINADOS: Pesos = {
@@ -23,7 +24,7 @@ def referencias_aprovechables(escenario: Escenario) -> dict[str, float]:
     for potrero in escenario['potreros']:
         planta = plantas[potrero['planta_id']]
         capacidad, minimo, entrada = limites_potrero(potrero, planta)
-        biomasa = b0 = potrero['forraje_inicial_kg_ms']
+        biomasa = b0 = ajustar_forraje(potrero['forraje_inicial_kg_ms'], minimo, capacidad)
         descanso = 0
         cosecha = 0.0
         for _ in range(escenario['duracion_dias']):

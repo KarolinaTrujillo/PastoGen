@@ -92,7 +92,7 @@ def _crear_calendario(ctx: _Contexto, rng: Random, continuidad: float) -> Genoma
                 permanece = dia > 0 and pid == estado.previos[j] and estado.admitidas[j]
                 if permanece or estado.biomasa[i] + EPS >= ctx.limites[i][2]:
                     aptos.append(pid)
-            complemento = min(ctx.manadas[j]['complemento_kg_ms_dia'], estado.reservas[j], ctx.demandas[j])
+            complemento = min(ctx.complementos_diarios[j], estado.reservas[j], ctx.demandas[j])
             demanda = max(0.0, ctx.demandas[j] - complemento)
             suficientes = [p for p in aptos if estado.biomasa[ctx.indices[p]] - ctx.limites[ctx.indices[p]][1] + EPS >= demanda]
             anterior = estado.previos[j]

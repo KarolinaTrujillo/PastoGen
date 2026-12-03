@@ -38,11 +38,12 @@ class Subgrupo(TypedDict):
 
 
 class Manada(TypedDict):
+    """La reserva es el suplemento TOTAL del periodo; el motor calcula la ración diaria."""
+
     id: str
     nombre: str
     potrero_inicial_id: str
     subgrupos: list[Subgrupo]
-    complemento_kg_ms_dia: float
     reserva_complemento_kg_ms: float
 
 

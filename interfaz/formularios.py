@@ -12,6 +12,8 @@ import pandas as pd
 import streamlit as st
 
 from interfaz.validaciones import DURACION, MANADAS
+from comun.reglas import formatear_cantidad, suplemento_diario
+from motor.demanda import demanda_manada
 
 RUTA_EJEMPLO = Path(__file__).resolve().parents[1] / "datos" / "escenario_ejemplo.json"
 EJEMPLO = json.loads(RUTA_EJEMPLO.read_text(encoding="utf-8-sig"))
@@ -52,28 +54,38 @@ def capturar_periodo():
     return nombre.strip(), fecha.isoformat() if fecha else None, int(duracion)
 
 
-def capturar_plantas():
-    st.caption("Parámetros editables. Las fracciones van de 0 a 1 (0.30 = 30 %).")
-    numero = st.column_config.NumberColumn
-    tabla = st.data_editor(
-        pd.DataFrame(EJEMPLO["plantas"]),
-        key="tabla_plantas",
-        hide_index=True,
-        disabled=["id"],
+def mostrar_catalogo_plantas():
+    """Catálogo fijo de consulta; devuelve copias de sus valores para el motor."""
+    st.caption(
+        "Catálogo fijo: estos valores solo se consultan. En Potreros puedes elegir la planta dominante. "
+        "Los parámetros numéricos son valores definidos para la simulación."
+    )
+    plantas = [planta.copy() for planta in EJEMPLO["plantas"]]
+    tabla = pd.DataFrame(plantas)
+    for columna in ("fraccion_remanente_minimo", "fraccion_reingreso"):
+        tabla[columna] = tabla[columna].map(lambda valor: f"{valor:.0%}")
+    st.dataframe(
+        tabla, hide_index=True,
         column_config={
             "id": "ID",
-            "nombre": st.column_config.TextColumn("Planta", required=True),
-            "tasa_recuperacion_dia": numero("Tasa base (1/día)", min_value=0.0, format="%.3f"),
-            "capacidad_kg_ms_ha": numero("Capacidad (kg MS/ha)", min_value=0.0),
-            "fraccion_remanente_minimo": numero("Remanente mínimo", min_value=0.0, max_value=1.0),
-            "fraccion_reingreso": numero("Reingreso", min_value=0.0, max_value=1.0),
+            "nombre": "Planta",
+            "tasa_recuperacion_dia": st.column_config.NumberColumn("Tasa base (1/día)", format="%.3f"),
+            "capacidad_kg_ms_ha": st.column_config.NumberColumn("Capacidad (kg MS/ha)", format="%.0f"),
+            "fraccion_remanente_minimo": "Remanente mínimo",
+            "fraccion_reingreso": "Umbral de reingreso",
         },
     )
-    return _registros(tabla)
+    return plantas
 
 
 def capturar_potreros(plantas):
     st.caption("De 3 a 10 potreros. Usa la última fila para agregar.")
+    st.info(
+        "Superficie en hectáreas: escribe, por ejemplo, 0.5 para 5 000 m² o 1 para 10 000 m². "
+        "Forraje inicial: es el total de pasto del potrero en kg de materia seca, no kg por hectárea. "
+        "Con el catálogo inicial, un ejemplo válido es 1 ha de Pangola con 1400 kg MS."
+    )
+    st.caption("Escribe solo números, con punto para decimales y sin unidades ni separadores de miles.")
     nombres = {p["id"]: p["nombre"] or p["id"] for p in plantas}
     tabla = st.data_editor(
         pd.DataFrame(EJEMPLO["potreros"]),
@@ -84,14 +96,17 @@ def capturar_potreros(plantas):
             "id": st.column_config.TextColumn("ID", required=True),
             "nombre": st.column_config.TextColumn("Nombre", required=True),
             "superficie_ha": st.column_config.NumberColumn(
-                "Superficie (ha)", min_value=0.0, required=True
+                "Superficie (ha)", min_value=0.0, required=True, format="%.4f",
+                help="Ejemplo: 0.5 significa media hectárea (5 000 m²). Escribe el área en ha, no en m²."
             ),
             "planta_id": st.column_config.SelectboxColumn(
                 "Planta dominante (ID)", options=list(nombres), required=True,
                 help=", ".join(f"{i}: {n}" for i, n in nombres.items()),
             ),
             "forraje_inicial_kg_ms": st.column_config.NumberColumn(
-                "Forraje inicial (kg MS)", min_value=0.0, required=True
+                "Forraje inicial (kg MS)", min_value=0.0, required=True, format="%.2f",
+                help="Ejemplo: 1400 para 1 ha de Pangola con el catálogo inicial. "
+                     "La cantidad debe estar entre el remanente mínimo y la capacidad de tu potrero."
             ),
         },
     )
@@ -99,45 +114,34 @@ def capturar_potreros(plantas):
 
 
 def _capturar_subgrupos(manada_id, ejemplo):
-    tabla = st.data_editor(
-        pd.DataFrame(ejemplo, columns=["categoria", "cantidad"]),
-        key=f"subgrupos_{manada_id}",
-        num_rows="dynamic",
-        hide_index=True,
-        column_config={
-            "categoria": st.column_config.SelectboxColumn(
-                "Especie y categoría", options=list(ETIQUETAS), required=True
-            ),
-            "cantidad": st.column_config.NumberColumn(
-                "Cantidad", min_value=1, step=1, required=True
-            ),
-        },
+    cantidades_iniciales = dict(ejemplo)
+    seleccionadas = st.multiselect(
+        "Especies y edades de esta manada", options=list(ETIQUETAS),
+        default=list(cantidades_iniciales), key=f"categorias_{manada_id}",
+        help="Cada combinación se elige una sola vez. Para más animales de la misma especie y edad, "
+             "aumenta su cantidad. Puedes elegir la misma especie con edades diferentes.",
     )
-
-    # Las categorías repetidas se suman en un solo subgrupo (sección 4).
-    subgrupos, por_categoria = [], {}
-    for fila in _registros(tabla):
-        categoria = ETIQUETAS.get(fila["categoria"])
-        cantidad = fila["cantidad"]
-        previo = por_categoria.get(categoria)
-        if previo and cantidad and previo["cantidad"]:
-            previo["cantidad"] += cantidad
-            continue
-        subgrupo = {
+    st.caption("Elige las especies y edades; después indica cuántos animales hay de cada una.")
+    subgrupos = []
+    columnas = st.columns(2)
+    for indice, etiqueta in enumerate(seleccionadas):
+        categoria = ETIQUETAS[etiqueta]
+        cantidad = columnas[indice % 2].number_input(
+            f"Cantidad: {etiqueta}", min_value=1, max_value=20, step=1,
+            value=int(cantidades_iniciales.get(etiqueta, 1)), key=f"cantidad_{manada_id}_{categoria}",
+        )
+        subgrupos.append({
             "id": f"{manada_id}_{categoria}",
             "categoria_animal_id": categoria,
-            "cantidad": cantidad,
-        }
-        subgrupos.append(subgrupo)
-        if categoria:
-            por_categoria[categoria] = subgrupo
+            "cantidad": int(cantidad),
+        })
 
     total = sum(s["cantidad"] or 0 for s in subgrupos)
     st.caption(f"Total: {total:g} animales (permitido: 10 a 20).")
     return subgrupos
 
 
-def capturar_manadas(potreros):
+def capturar_manadas(potreros, duracion_dias):
     cuantas = st.number_input(
         "Número de manadas", min_value=MANADAS[0], max_value=MANADAS[1], value=2, step=1
     )
@@ -151,7 +155,7 @@ def capturar_manadas(potreros):
         else:
             base = {
                 "nombre": f"Manada {indice + 1}", "potrero_inicial_id": "P3",
-                "complemento_kg_ms_dia": 0.0, "reserva_complemento_kg_ms": 0.0,
+                "reserva_complemento_kg_ms": 0.0,
                 "subgrupos": [{"categoria_animal_id": "OV_ADULTO", "cantidad": 10}],
             }
         potrero = base["potrero_inicial_id"]
@@ -162,7 +166,7 @@ def capturar_manadas(potreros):
 
         with st.container(border=True):
             st.subheader(manada_id)
-            col1, col2, col3, col4 = st.columns(4)
+            col1, col2, col3 = st.columns(3)
             nombre = col1.text_input("Nombre", base["nombre"], key=f"nombre_{manada_id}")
             inicial = col2.selectbox(
                 "Potrero inicial",
@@ -170,22 +174,33 @@ def capturar_manadas(potreros):
                 index=ids_potreros.index(potrero) if potrero in ids_potreros else None,
                 key=f"inicial_{manada_id}",
             )
-            diario = col3.number_input(
-                "Complemento (kg MS/día)", min_value=0.0,
-                value=float(base["complemento_kg_ms_dia"]), key=f"diario_{manada_id}"
-            )
-            reserva = col4.number_input(
-                "Reserva (kg MS)", min_value=0.0,
-                value=float(base["reserva_complemento_kg_ms"]), key=f"reserva_{manada_id}"
+            reserva = col3.number_input(
+                "Suplemento total disponible (kg MS)", min_value=0.0,
+                value=float(base["reserva_complemento_kg_ms"]), key=f"reserva_{manada_id}",
+                help="Todo el alimento adicional apartado para esta manada durante el periodo. "
+                     "El sistema lo divide entre los días. Escribe 0 si no usarás suplemento.",
             )
             subgrupos = _capturar_subgrupos(manada_id, grupos)
+            catalogo = {c["id"]: c for c in CATEGORIAS_ANIMALES}
+            demanda = demanda_manada({"subgrupos": subgrupos}, catalogo)
+            diario = suplemento_diario(reserva, duracion_dias, demanda)
+            st.caption(
+                f"Reparto automático: {formatear_cantidad(reserva)} kg MS para {duracion_dias} días. "
+                f"Suplemento por día: {formatear_cantidad(diario)} kg MS. "
+                "El pasto debe cubrir la demanda restante."
+            )
+            sobrante = max(0.0, reserva - diario * duracion_dias)
+            if sobrante > 1e-6:
+                st.caption(
+                    f"No se suministra más que la demanda diaria. "
+                    f"Quedarán {formatear_cantidad(sobrante)} kg MS sin utilizar."
+                )
 
         manadas.append({
             "id": manada_id,
             "nombre": nombre.strip(),
             "potrero_inicial_id": inicial,
             "subgrupos": subgrupos,
-            "complemento_kg_ms_dia": diario,
             "reserva_complemento_kg_ms": reserva,
         })
 
@@ -201,15 +216,23 @@ def capturar_manadas(potreros):
 
 
 def capturar_parametros():
+    st.caption("Estos valores controlan la búsqueda de calendarios, no la cantidad de animales.")
     col1, col2, col3, col4 = st.columns(4)
-    poblacion = col1.number_input("Población", min_value=2, value=60, step=1)
-    generaciones = col2.number_input("Generaciones", min_value=1, value=100, step=1)
-    cruza = col3.number_input("Prob. de cruza", 0.0, 1.0, 0.80, step=0.05)
-    mutacion = col4.number_input("Prob. de mutación", 0.0, 1.0, 0.10, step=0.05)
+    poblacion = col1.number_input("Población", min_value=2, value=60, step=1,
+        help="Cantidad de calendarios candidatos en cada generación. Ejemplo: 60 calendarios.")
+    generaciones = col2.number_input("Generaciones", min_value=1, value=100, step=1,
+        help="Número de generaciones nuevas después de evaluar la población inicial.")
+    cruza = col3.number_input("Prob. de cruza", 0.0, 1.0, 0.80, step=0.05,
+        help="0.80 significa 80 % de probabilidad de combinar dos calendarios padres.")
+    mutacion = col4.number_input("Prob. de mutación", 0.0, 1.0, 0.10, step=0.05,
+        help="0.10 significa 10 % de probabilidad por hijo de cambiar un bloque de asignaciones.")
+    st.caption("Configuración inicial: 60 calendarios, 100 generaciones, 80 % de cruza y 10 % de mutación.")
     with st.expander("Avanzado"):
         col5, col6 = st.columns(2)
-        elitismo = col5.number_input("Elitismo", min_value=0, value=2, step=1)
-        semilla = col6.number_input("Semilla", min_value=0, value=42, step=1)
+        elitismo = col5.number_input("Elitismo", min_value=0, value=2, step=1,
+            help="Número de mejores calendarios que pasan sin cambios. Debe ser menor que la población.")
+        semilla = col6.number_input("Semilla", min_value=0, value=42, step=1,
+            help="Permite repetir los resultados con los mismos datos y parámetros.")
     return {
         "tamano_poblacion": int(poblacion),
         "generaciones": int(generaciones),
